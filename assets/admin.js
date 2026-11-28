@@ -94,6 +94,107 @@
     return null;
   }
 
+  /* ------------------------------------------------------------ combos */
+  /* Un combo es una promo armada con productos de la carta: [{ id, tamano, qty, extras }] + precio. */
+  var deCarta = function () { return carta.productos.filter(function (p) { return FIJAS.indexOf(p.categoria) > -1 && !p.combo; }); };
+  var cortoDe = function (b) {
+    var t = (b.corto || b.nombre).replace(/^Charly['’]s\s+/i, '').replace(/^con\s+/i, '');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  };
+  var agregadoDe = function (id) { return buscar(carta.agregados, id); };
+
+  function comboSuelto(p) {
+    return (p.combo || []).reduce(function (t, c) {
+      var b = buscar(carta.productos, c.id);
+      if (!b) return t;
+      var u = b.tamanos ? (b.tamanos[c.tamano || 'simple'] || 0) : (b.precio || 0);
+      (c.extras || []).forEach(function (x) { var a = agregadoDe(x); if (a) u += a.precio; });
+      return t + u * (c.qty || 1);
+    }, 0);
+  }
+
+  function comboNombre(p) {
+    var partes = (p.combo || []).map(function (c) {
+      var b = buscar(carta.productos, c.id);
+      if (!b) return '';
+      var tam = b.tamanos ? ' ' + (c.tamano || 'simple') + (c.qty > 1 ? 's' : '') : '';
+      return (c.qty > 1 ? c.qty + ' ' : '') + cortoDe(b) + tam;
+    }).filter(Boolean);
+    return ('Promo ' + partes.join(' + ')).slice(0, 60);
+  }
+
+  function comboDesc(p) {
+    var conBurger = false;
+    var partes = (p.combo || []).map(function (c) {
+      var b = buscar(carta.productos, c.id);
+      if (!b) return '';
+      if (b.categoria === 'burgers') conBurger = true;
+      var extras = (c.extras || []).map(agregadoDe).filter(Boolean).map(function (a) { return a.nombre.toLowerCase(); });
+      return c.qty + '× ' + b.nombre + (b.tamanos ? ' ' + (c.tamano || 'simple') : '') + (extras.length ? ' con ' + extras.join(' y ') : '');
+    }).filter(Boolean);
+    return (partes.join(', ') + '.' + (conBurger ? ' Cada burger sale con sus papas.' : '')).slice(0, 240);
+  }
+
+  function ahorroTexto(p) {
+    var suelto = comboSuelto(p);
+    if (!p.precio) return 'Por separado sale ' + money(suelto) + '. Poné el precio de la promo.';
+    if (p.precio < suelto) return 'Por separado sale ' + money(suelto) + ': el cliente ahorra ' + money(suelto - p.precio) + '.';
+    return 'Ojo: por separado sale ' + money(suelto) + ', igual o menos que la promo.';
+  }
+
+  /* Nombre y descripción siguen a lo que lleva el combo mientras no los hayas escrito a mano. */
+  function sugerencias(p) { return { nombre: comboNombre(p), descripcion: comboDesc(p) }; }
+  function aplicarSugerencias(p, antes) {
+    var ahora = sugerencias(p);
+    if (!p.nombre || p.nombre === antes.nombre || p.nombre === 'Nuevo producto') p.nombre = ahora.nombre;
+    if (!p.descripcion || p.descripcion === antes.descripcion) p.descripcion = ahora.descripcion;
+  }
+
+  /* Foto para mostrar: la propia o, en un combo, la de lo primero que tenga foto. */
+  function fotoDe(p) {
+    if (p.foto || !p.combo) return p.foto || '';
+    var b = p.combo.map(function (c) { return buscar(carta.productos, c.id); }).filter(function (x) { return x && x.foto; })[0];
+    return b ? b.foto : '';
+  }
+
+  function comboEditor(p) {
+    var opciones = function (sel) {
+      return CATS.map(function (c) {
+        var items = deCarta().filter(function (b) { return b.categoria === c.id; });
+        if (!items.length) return '';
+        return '<optgroup label="' + esc(c.titulo) + '">' + items.map(function (b) {
+          return '<option value="' + esc(b.id) + '"' + (b.id === sel ? ' selected' : '') + '>' + esc(b.nombre) + (b.oculto ? ' (oculto)' : '') + '</option>';
+        }).join('') + '</optgroup>';
+      }).join('');
+    };
+    var filas = p.combo.map(function (c, i) {
+      var b = buscar(carta.productos, c.id) || {};
+      var extras = (b.extras || []).map(agregadoDe).filter(Boolean);
+      return '<div class="combo-row">' +
+        '<div class="combo-top">' +
+          '<label class="visually-hidden" for="cq-' + p.id + '-' + i + '">Cantidad</label>' +
+          '<input class="inp combo-qty" id="cq-' + p.id + '-' + i + '" type="number" inputmode="numeric" min="1" max="20" data-combo="qty" data-i="' + i + '" value="' + c.qty + '">' +
+          '<span class="combo-x" aria-hidden="true">×</span>' +
+          '<label class="visually-hidden" for="cp-' + p.id + '-' + i + '">Producto</label>' +
+          '<select class="inp" id="cp-' + p.id + '-' + i + '" data-combo="id" data-i="' + i + '">' + opciones(c.id) + '</select>' +
+          (p.combo.length > 1 ? '<button class="icon-btn" type="button" data-accion="combo-quitar" data-i="' + i + '" aria-label="Sacar del combo">' + icon('trash') + '</button>' : '') +
+        '</div>' +
+        (b.tamanos ? '<div class="seg" role="group" aria-label="Tamaño">' + ['simple', 'doble'].map(function (t) {
+          var on = (c.tamano || 'simple') === t;
+          return '<button type="button" class="seg-btn' + (on ? ' is-on' : '') + '" data-accion="combo-tamano" data-i="' + i + '" data-valor="' + t + '" aria-pressed="' + on + '">' + (t === 'simple' ? 'Simple' : 'Doble') + ' <small>' + money(b.tamanos[t]) + '</small></button>';
+        }).join('') + '</div>' : '') +
+        (extras.length ? '<div class="ings">' + extras.map(function (a) {
+          var on = (c.extras || []).indexOf(a.id) > -1;
+          return '<button type="button" class="ing' + (on ? ' is-on' : '') + '" data-accion="combo-extra" data-i="' + i + '" data-extra="' + a.id + '" aria-pressed="' + on + '">+ ' + esc(a.nombre) + '</button>';
+        }).join('') + '</div>' : '') +
+      '</div>';
+    }).join('');
+    return '<div class="fld"><span class="fld-label">Qué lleva</span>' +
+      '<span class="fld-help">Productos de la carta. Si ocultás alguno, la promo también deja de mostrarse.</span>' +
+      '<div class="combo-rows">' + filas + '</div>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-accion="combo-sumar">' + icon('plus') + 'Sumar otro producto de la carta</button></div>';
+  }
+
   var hayCambios = function () { return !!carta && JSON.stringify(carta) !== guardada; };
 
   /* ------------------------------------------------------------ servidor */
@@ -273,7 +374,7 @@
     var cargando = subiendo[opts.clave];
     return '<div class="fld"><span class="fld-label">' + esc(opts.label) + '</span>' +
       '<div class="foto' + (opts.poster ? ' is-poster' : '') + '">' +
-        '<div class="foto-prev">' + (url ? '<img src="' + esc(url) + '" alt="">' : icon('photo')) + (cargando ? '<span class="foto-busy">Subiendo…</span>' : '') + '</div>' +
+        '<div class="foto-prev' + (!url && opts.previa ? ' is-previa' : '') + '">' + (url || opts.previa ? '<img src="' + esc(url || opts.previa) + '" alt="">' : icon('photo')) + (cargando ? '<span class="foto-busy">Subiendo…</span>' : '') + '</div>' +
         '<div class="foto-btns">' +
           '<button class="btn btn-ghost btn-sm" type="button" data-accion="foto" data-campo="' + opts.campo + '"' + (cargando ? ' disabled' : '') + '>' + icon('photo') + (url ? 'Cambiar' : 'Subir foto') + '</button>' +
           (url ? '<button class="btn btn-ghost btn-sm" type="button" data-accion="quitar-foto" data-campo="' + opts.campo + '">Quitar</button>' : '') +
@@ -287,15 +388,42 @@
   }
 
   function resumenProducto(p) {
-    return '<span class="card-thumb">' + (p.foto ? '<img src="' + esc(p.foto) + '" alt="">' : '') + '</span>' +
+    var foto = fotoDe(p);
+    return '<span class="card-thumb">' + (foto ? '<img src="' + esc(foto) + '" alt="">' : '') + '</span>' +
       '<span class="card-main"><b>' + esc(p.nombre || 'Sin nombre') + '</b>' +
         '<span class="card-sub">' + esc(preciosTexto(p)) +
+          (p.combo ? ' <span class="pill is-soon">Combo</span>' : '') +
           (p.oculto ? ' <span class="pill is-off">Oculto</span>' : '') +
           (p.flyer && FIJAS.indexOf(p.categoria) > -1 ? ' <span class="pill is-soon">Flyer</span>' : '') + '</span></span>' +
       '<span class="card-chev">' + icon('chev') + '</span>';
   }
 
+  function comboCard(p, ctx) {
+    var ref = 'p:' + p.id;
+    var parts = [
+      comboEditor(p),
+      '<div class="grid2">' + campoTexto('nombre', 'Nombre', p.nombre, 60) + '</div>',
+      campoTexto('descripcion', 'Descripción', p.descripcion || '', 240, { area: true, ayuda: 'Se completa solo con lo que lleva. Podés cambiarla.' }),
+      '<label class="fld fld-precio"><span class="fld-label">Precio de la promo</span>' +
+        '<span class="inp-money"><span aria-hidden="true">$</span><input class="inp" type="number" inputmode="numeric" min="0" step="50" data-campo="precio" data-tipo="num" value="' + esc(p.precio || '') + '"></span>' +
+        '<span class="fld-help" data-ahorro>' + esc(ahorroTexto(p)) + '</span></label>',
+      interruptor('oculto', 'Mostrar en la web', !p.oculto, { invertido: true, render: true }),
+      fotoBloque(p.foto, { label: 'Foto', campo: 'foto', clave: ref, previa: fotoDe(p),
+        ayuda: p.foto ? 'Foto propia de la promo.' : 'Usa la foto de la burger. Podés subir una propia, por ejemplo el flyer de la promo.' }),
+      '<div class="card-actions">' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-accion="subir"' + (ctx.primero ? ' disabled' : '') + ' aria-label="Subir">' + icon('up') + '</button>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-accion="bajar"' + (ctx.ultimo ? ' disabled' : '') + ' aria-label="Bajar">' + icon('down') + '</button>' +
+        '<span class="spacer"></span>' +
+        '<button class="btn btn-ghost btn-sm btn-danger" type="button" data-accion="borrar-producto">' + icon('trash') + 'Eliminar</button>' +
+      '</div>'
+    ];
+    return '<details class="card" data-ref="' + ref + '"' + (abiertos[ref] ? ' open' : '') + '>' +
+      '<summary class="card-sum">' + resumenProducto(p) + '</summary>' +
+      '<div class="card-body">' + parts.join('') + '</div></details>';
+  }
+
   function productoCard(p, ctx) {
+    if (p.combo) return comboCard(p, ctx);
     var ref = 'p:' + p.id, abierto = abiertos[ref];
     var especial = FIJAS.indexOf(p.categoria) === -1;
     var conTamanos = !!p.tamanos;
@@ -383,9 +511,12 @@
       interruptor('activo', 'Encendida', s.activo !== false, { render: true }),
       fotoBloque(s.imagen, { label: 'Imagen de la promo', campo: 'imagen', clave: ref, poster: true, ayuda: 'El flyer como lo subís a Instagram (vertical 4:5). Opcional.' }),
       '<h3 class="adm-h3">Productos de esta sección</h3>',
-      '<p class="fld-help">Se pueden pedir desde la web y el asistente como cualquier otro producto.</p>',
+      '<p class="fld-help">Se piden desde la web y el asistente como cualquier producto. Un <strong>combo</strong> usa lo que ya está en la carta (ej. 2 Cheese simples con cheddar en las papas) a un precio de promo; un <strong>producto nuevo</strong> es algo que no está en la carta, como una burger de Halloween.</p>',
       '<div class="cards">' + items.map(function (p, i) { return productoCard(p, { primero: i === 0, ultimo: i === items.length - 1 }); }).join('') + '</div>',
-      '<button class="btn btn-ghost btn-add" type="button" data-accion="nuevo-producto" data-cat="' + s.id + '">' + icon('plus') + 'Agregar producto</button>',
+      '<div class="adm-add-row">' +
+        '<button class="btn btn-blue btn-add" type="button" data-accion="nuevo-combo" data-cat="' + s.id + '">' + icon('plus') + 'Combo con productos de la carta</button>' +
+        '<button class="btn btn-ghost btn-add" type="button" data-accion="nuevo-producto" data-cat="' + s.id + '">' + icon('plus') + 'Producto nuevo (ej. burger especial)</button>' +
+      '</div>',
       '<div class="card-actions">' +
         '<button class="btn btn-ghost btn-sm" type="button" data-accion="duplicar-seccion">' + icon('copy') + 'Duplicar</button>' +
         '<span class="spacer"></span>' +
@@ -478,12 +609,26 @@
     } else {
       setCampo(obj, campo, v);
     }
+    if (obj.combo && campo === 'precio') { var ah = $('[data-ahorro]', holder); if (ah) ah.textContent = ahorroTexto(obj); }
     if (ev.type === 'change' && el.hasAttribute('data-render')) render();
     else { refrescarResumen(holder.closest('.card')); actualizarBarra(); }
   }
   $('#panel').addEventListener('input', onCampo);
   $('#panel').addEventListener('change', function (ev) {
     var el = ev.target;
+    if (el.dataset.combo) {
+      var cp = objeto(el.closest('[data-ref]').dataset.ref), i = +el.dataset.i, c = cp.combo[i], antes = sugerencias(cp);
+      if (el.dataset.combo === 'qty') c.qty = Math.max(1, Math.min(20, Math.round(+el.value || 1)));
+      else {
+        var b = buscar(carta.productos, el.value);
+        c.id = b.id;
+        if (b.tamanos) c.tamano = c.tamano || 'simple'; else delete c.tamano;
+        if (c.extras) { c.extras = c.extras.filter(function (x) { return (b.extras || []).indexOf(x) > -1; }); if (!c.extras.length) delete c.extras; }
+      }
+      aplicarSugerencias(cp, antes);
+      render();
+      return;
+    }
     if (el.dataset.accionCambio === 'extra') {
       var p = objeto(el.closest('[data-ref]').dataset.ref);
       p.extras = $$('input[data-accion-cambio="extra"]:checked', el.closest('.checks')).map(function (i) { return i.value; });
@@ -538,6 +683,17 @@
     return p;
   }
 
+  function nuevoCombo(cat) {
+    var burger = deCarta().filter(function (x) { return x.categoria === 'burgers' && !x.oculto; })[0] || deCarta()[0];
+    var p = { id: idUnico('promo', carta.productos), categoria: cat, combo: [{ id: burger.id, qty: 2, tamano: burger.tamanos ? 'simple' : undefined }], precio: 0 };
+    aplicarSugerencias(p, { nombre: '', descripcion: '' });
+    var ultimo = -1;
+    carta.productos.forEach(function (x, i) { if (x.categoria === cat) ultimo = i; });
+    carta.productos.splice(ultimo > -1 ? ultimo + 1 : carta.productos.length, 0, p);
+    abiertos['p:' + p.id] = true;
+    return p;
+  }
+
   /* Al marcar o desmarcar un ingrediente: se respeta el orden de apilado y lo que se puede sacar. */
   function toggleIngrediente(p, capa) {
     var capas = (p.capas || []).slice(), i = capas.indexOf(capa);
@@ -568,7 +724,23 @@
         var s = { id: idUnico(titulo === 'PROMO' ? 'promo' : 'especial', carta.secciones), titulo: titulo, texto: '', imagen: '', desde: hoy(), hasta: '', activo: true };
         carta.secciones.push(s);
         abiertos['s:' + s.id] = true;
-        nuevoProducto(s.id);
+        if (titulo === 'PROMO') nuevoCombo(s.id);
+        break;
+      }
+      case 'nuevo-combo': nuevoCombo(b.dataset.cat); break;
+      case 'combo-sumar': case 'combo-quitar': case 'combo-tamano': case 'combo-extra': {
+        var antes = sugerencias(obj), ci = +b.dataset.i, comp = obj.combo[ci];
+        if (accion === 'combo-sumar') {
+          var primero = deCarta().filter(function (x) { return !x.oculto; })[0];
+          obj.combo.push({ id: primero.id, qty: 1, tamano: primero.tamanos ? 'simple' : undefined });
+        } else if (accion === 'combo-quitar') obj.combo.splice(ci, 1);
+        else if (accion === 'combo-tamano') comp.tamano = b.dataset.valor;
+        else {
+          comp.extras = (comp.extras || []).filter(function (x) { return x !== b.dataset.extra; });
+          if (b.getAttribute('aria-pressed') !== 'true') comp.extras.push(b.dataset.extra);
+          if (!comp.extras.length) delete comp.extras;
+        }
+        aplicarSugerencias(obj, antes);
         break;
       }
       case 'duplicar-seccion': {
@@ -593,10 +765,15 @@
         carta.productos = carta.productos.filter(function (p) { return p.categoria !== obj.id; });
         break;
       }
-      case 'borrar-producto':
-        if (!confirm('¿Eliminar "' + obj.nombre + '"? Si es por un tiempo, mejor apagá "Mostrar en la web".')) return;
+      case 'borrar-producto': {
+        var enCombos = carta.productos.filter(function (x) { return x.combo && x.combo.some(function (c) { return c.id === obj.id; }); });
+        var aviso = enCombos.length ? '\n\nEstá en: ' + enCombos.map(function (x) { return x.nombre; }).join(', ') + '. Se saca de esas promos (y las que queden vacías se eliminan).' : '';
+        if (!confirm('¿Eliminar "' + obj.nombre + '"? Si es por un tiempo, mejor apagá "Mostrar en la web".' + aviso)) return;
         carta.productos = carta.productos.filter(function (x) { return x !== obj; });
+        enCombos.forEach(function (x) { x.combo = x.combo.filter(function (c) { return c.id !== obj.id; }); });
+        carta.productos = carta.productos.filter(function (x) { return !x.combo || x.combo.length; });
         break;
+      }
       case 'subir': case 'bajar':
         mover(carta.productos, obj, accion === 'subir' ? -1 : 1, function (x) { return x.categoria === obj.categoria; });
         break;
@@ -620,6 +797,9 @@
         carta.agregados = carta.agregados.filter(function (x) { return x !== obj; });
         carta.productos.forEach(function (p) {
           if (p.extras) { p.extras = p.extras.filter(function (x) { return x !== obj.id; }); if (!p.extras.length) delete p.extras; }
+          (p.combo || []).forEach(function (c) {
+            if (c.extras) { c.extras = c.extras.filter(function (x) { return x !== obj.id; }); if (!c.extras.length) delete c.extras; }
+          });
         });
         break;
       case 'foto': elegirFoto(ref, b.dataset.campo); return;

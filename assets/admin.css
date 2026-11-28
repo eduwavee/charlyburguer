@@ -163,6 +163,17 @@ textarea.inp{resize:vertical;min-height:80px;}
 .foto-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
 .foto-btns .fld-help{flex-basis:100%;}
 
+/* combos */
+.combo-rows{display:grid;gap:8px;margin:4px 0 8px;}
+.combo-row{display:grid;gap:8px;padding:10px;border:2px solid var(--line-strong);border-radius:4px;background:#fff;}
+.combo-top{display:grid;grid-template-columns:64px auto minmax(0,1fr) auto;align-items:center;gap:8px;}
+.combo-qty{text-align:center;font-family:var(--font-carta);font-size:1.25rem;padding-inline:.3rem;}
+.combo-x{font-family:var(--font-carta);font-size:1.3rem;}
+select.inp{appearance:none;-webkit-appearance:none;padding-right:2.2rem;font-weight:700;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231446A9' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right .6rem center/18px no-repeat;}
+.seg-btn small{font-family:var(--font);font-size:.78rem;font-weight:700;opacity:.8;margin-left:.2rem;}
+.foto-prev.is-previa img{opacity:.55;}
+
 /* agregados y envío */
 .rows{display:grid;gap:8px;}
 .row-edit{

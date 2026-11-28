@@ -286,7 +286,12 @@ button.price-box.is-yellow:hover{--pb-bg:#fff;}
 .flyer:hover .flyer-img{transform:translateY(-4px) scale(1.03);}
 .flyer-prices{display:flex;gap:8px;margin-top:3%;width:100%;}
 .flyer-prices .price-box{flex:1;flex-direction:column;gap:2px;padding:.45rem .5rem .4rem;font-size:1.5rem;}
-.flyer-prices .price-box[data-add]{flex-direction:row;gap:.4rem;}   /* precio único con "+": en una línea */
+.flyer-prices .price-box[data-add]{flex-direction:row;gap:.4rem;}
+/* combos: cuánto saldría por separado, chico y tachado sobre el precio de la promo */
+.flyer-antes{margin-top:2%;color:var(--on-cobalt-soft);font-weight:800;font-stretch:90%;text-transform:uppercase;letter-spacing:.04em;font-size:.85rem;}
+.flyer-antes s{font-family:var(--font-carta);font-weight:400;font-size:1.15rem;letter-spacing:0;text-transform:none;text-decoration-thickness:2px;margin-left:.2rem;}
+.combo-list{margin:0;padding:0;list-style:none;display:grid;gap:6px;}
+.combo-list li{padding:10px 12px;border:2px solid var(--line-strong);border-radius:4px;font-weight:700;line-height:1.3;}   /* precio único con "+": en una línea */
 @media (min-width:900px){
   .flyer-rail{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);grid-auto-columns:auto;overflow:visible;}
 }

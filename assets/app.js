@@ -42,6 +42,18 @@
   C.productos.forEach(function (p) {
     if (p.flyer && p.flyer.foto && !p.foto) { p.foto = p.flyer.foto; p.fotoAlto = p.flyer.alto; }
   });
+  /* Combos (promos armadas con productos de la carta): si falta o se ocultó algo de lo que
+     llevan, no se ofrecen. Sin foto propia usan la de lo primero que la tenga. */
+  var sueltos = {};
+  C.productos.forEach(function (p) { if (!p.combo) sueltos[p.id] = p; });
+  C.productos = C.productos.filter(function (p) {
+    return !p.combo || (p.combo.length > 0 && p.combo.every(function (c) { return sueltos[c.id]; }));
+  });
+  C.productos.forEach(function (p) {
+    if (!p.combo || p.foto) return;
+    var conFoto = p.combo.map(function (c) { return sueltos[c.id]; }).filter(function (x) { return x.foto; })[0];
+    if (conFoto) { p.foto = conFoto.foto; p.fotoAlto = conFoto.fotoAlto; }
+  });
 
   /* ------------------------------------------------------------ utilidades */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -192,8 +204,29 @@
     return t;
   }
 
+  /* Lo que lleva un combo, para el carrito, la comanda y el WhatsApp: "2× Charly's con Queso simple + Cheddar en las papas". */
+  function comboLines(p) {
+    return (p.combo || []).map(function (c) {
+      var b = P[c.id];
+      if (!b) return '';
+      var extras = (c.extras || []).filter(function (x) { return X[x]; }).map(function (x) { return X[x].nombre; });
+      return c.qty + '× ' + b.nombre + (b.tamanos ? ' ' + (c.tamano || 'simple') : '') + (extras.length ? ' + ' + extras.join(' + ') : '');
+    }).filter(Boolean);
+  }
+
+  /* Cuánto saldría lo mismo pidiéndolo por separado (para mostrar el ahorro de la promo). */
+  function precioSuelto(p) {
+    return (p.combo || []).reduce(function (t, c) {
+      var b = P[c.id];
+      if (!b) return t;
+      var u = basePrice(b, c.tamano);
+      (c.extras || []).forEach(function (x) { if (X[x]) u += X[x].precio; });
+      return t + u * c.qty;
+    }, 0);
+  }
+
   function itemLines(it) {
-    var p = P[it.id], L = [];
+    var p = P[it.id], L = comboLines(p);
     (it.extras || []).forEach(function (x) { if (X[x]) L.push('+ ' + X[x].nombre); });
     (it.quitar || []).forEach(function (q) {
       var r = (p.quitar || []).filter(function (z) { return z.id === q; })[0];
@@ -422,12 +455,13 @@
           ' aria-label="Armar ' + esc(p.nombre) + ' ' + s + ', ' + money(p.tamanos[s]) + '"><small>' + sizeLabel(s) + '</small>' + money(p.tamanos[s]) + '</button>';
       }).join('');
     }
-    var custom = p.capas || (p.extras && p.extras.length);
+    var custom = esArmable(p);
     return '<button class="price-box' + (cls ? ' ' + cls : '') + '" type="button" ' + (custom ? 'data-customize' : 'data-add') + '="' + p.id + '"' +
       ' aria-label="' + (custom ? 'Armar ' : 'Agregar ') + esc(p.nombre) + ', ' + money(p.precio) + '">' + (custom ? '' : icon('plus')) + money(p.precio) + '</button>';
   }
 
-  var esArmable = function (p) { return !!(p.capas || p.tamanos || (p.extras && p.extras.length)); };
+  /* Se abre el armador (con aclaración y cantidad) para burgers, productos con agregados y combos. */
+  var esArmable = function (p) { return !!(p.capas || p.tamanos || p.combo || (p.extras && p.extras.length)); };
 
   /* Un flyer cobalto: nombre gigante en amarillo, la foto recortada y los precios al pie.
      Sin foto, la descripción ocupa el lugar de la foto. */
@@ -440,6 +474,7 @@
         ? '<button class="flyer-photo" type="button" ' + accion + '>' +
             '<img class="flyer-img" src="' + esc(p.foto) + '" alt="' + esc(p.nombre + (p.descripcion ? ': ' + p.descripcion : '')) + '" width="1100" height="' + (p.fotoAlto || 1100) + '" loading="lazy" decoding="async"></button>'
         : '<p class="flyer-desc">' + esc(p.descripcion || '') + '</p>') +
+      (p.combo && precioSuelto(p) > p.precio ? '<p class="flyer-antes">Por separado <s>' + money(precioSuelto(p)) + '</s></p>' : '') +
       '<div class="flyer-prices">' + sizeButtons(p, 'is-yellow') + '</div>' +
     '</article>';
   }
@@ -551,11 +586,16 @@
     var body = $('#customBody');
     var parts = [];
     parts.push('<h2 class="sheet-title" id="customTitle">' + esc(p.nombre) + '</h2>');
-    parts.push('<p class="sheet-sub">' + esc(p.descripcion) + (p.conPapas === false ? '' : ' Sale con papas.') + '</p>');
+    parts.push('<p class="sheet-sub">' + esc(p.descripcion) + (p.combo || p.conPapas === false ? '' : ' Sale con papas.') + '</p>');
     if (p.capas) {
       parts.push('<div class="builder-stage"><span class="script" aria-hidden="true">así va quedando</span><span class="price-box is-yellow builder-price" id="builderPrice"></span><div class="stack" id="builderStack" role="img"></div></div>');
     } else if (p.foto) {
       parts.push('<div class="builder-stage is-photo"><span class="price-box is-yellow builder-price" id="builderPrice"></span><img class="builder-photo" src="' + esc(p.foto) + '" alt=""></div>');
+    }
+    if (p.combo) {
+      var suelto = precioSuelto(p);
+      parts.push('<div class="opt-group"><p class="opt-legend">Incluye' + (suelto > p.precio ? ' <small>por separado ' + money(suelto) + '</small>' : '') + '</p>' +
+        '<ul class="combo-list">' + comboLines(p).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>');
     }
     if (p.tamanos) {
       parts.push('<fieldset class="opt-group"><legend class="opt-legend">Tamaño</legend><div class="size-row">' +

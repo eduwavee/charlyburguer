@@ -73,6 +73,31 @@ test('rechaza datos peligrosos o rotos con un mensaje claro', () => {
   }
 });
 
+test('combos: productos de la carta a precio de promo', () => {
+  const c = cartaBase();
+  c.secciones.push({ id: 'promo-c1', titulo: 'PROMO' });
+  c.productos.push({ id: 'promo-cheese', categoria: 'promo-c1', nombre: 'Promo 2 Queso simples', precio: 16000,
+    combo: [{ id: 'queso', tamano: 'simple', qty: 2, extras: ['cheddar-papas', 'inventado'] }, { id: 'pepsi', tamano: 'doble', qty: 1 }],
+    tamanos: { simple: 1, doble: 2 }, capas: ['CARNES'] });
+  const { carta, error } = limpiarCarta(c);
+  assert.equal(error, undefined);
+  const p = carta.productos.at(-1);
+  assert.deepEqual(p.combo, [{ id: 'queso', tamano: 'simple', qty: 2, extras: ['cheddar-papas'] }, { id: 'pepsi', qty: 1 }]);
+  assert.equal(p.precio, 16000);
+  assert.equal(p.tamanos, undefined);
+  assert.equal(p.capas, undefined);
+
+  const roto = cartaBase();
+  roto.secciones.push({ id: 'promo-c1', titulo: 'PROMO' });
+  roto.productos.push({ id: 'promo-x', categoria: 'promo-c1', nombre: 'Promo vieja', precio: 9000, combo: [{ id: 'lomo', qty: 1 }] });
+  assert.match(limpiarCarta(roto).error, /ya no está en la carta/);
+
+  const sinNada = cartaBase();
+  sinNada.secciones.push({ id: 'promo-c1', titulo: 'PROMO' });
+  sinNada.productos.push({ id: 'promo-y', categoria: 'promo-c1', nombre: 'Promo vacía', precio: 9000, combo: [] });
+  assert.match(limpiarCarta(sinNada).error, /no lleva ningún producto/);
+});
+
 test('un producto oculto sin precio se puede guardar como borrador', () => {
   const c = cartaBase();
   c.productos.push({ id: 'borrador-x', categoria: 'papas', nombre: 'Papas nuevas', precio: 0, oculto: true });

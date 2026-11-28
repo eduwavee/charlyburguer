@@ -81,7 +81,7 @@ Para ver solo la web alcanza con `python -m http.server 8000`: sin `/api` usa la
 El local entra a `https://<la-web>/admin` con una contraseña y cambia:
 
 - **Carta:** nombre, descripción, precios (simple y doble), foto, si se muestra o no, si sale como flyer grande, ingredientes (con eso se dibuja la burger del armador) y qué agregados se le pueden sumar. También agregar, ordenar y eliminar productos.
-- **Promos y especiales:** título, texto, imagen (el flyer de Instagram), fechas desde/hasta y sus productos, que se pueden pedir. Fuera de fecha se esconden solas y quedan guardadas para repetirlas (botón *Duplicar*). El día cuenta hasta el cierre: una promo "hasta el viernes" sigue el viernes a la 01:30.
+- **Promos y especiales:** título, texto, imagen (el flyer de Instagram), fechas desde/hasta y sus productos, que se pueden pedir. Cada producto puede ser un **combo** armado con lo que ya está en la carta (ej. 2 Cheese simples con cheddar en las papas + 2 Pepsi, a precio de promo: el panel sugiere nombre y descripción y muestra cuánto saldría por separado; si se oculta algo de lo que lleva, la promo deja de mostrarse) o un **producto nuevo** (ej. una burger de Halloween, con sus ingredientes). Una sección sin fechas queda fija, por ejemplo unos "Combos" permanentes. Fuera de fecha se esconden solas y quedan guardadas para repetirlas (botón *Duplicar*). El día cuenta hasta el cierre: una promo "hasta el viernes" sigue el viernes a la 01:30.
 - **Agregados y envío:** precios de los agregados, costo del delivery y pedido mínimo.
 
 Horarios, pagos y WhatsApp siguen en `menu.js`.
