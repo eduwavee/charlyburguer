@@ -34,8 +34,9 @@
     if (s.activo !== false && (!s.desde || s.desde <= HOY) && (!s.hasta || HOY <= s.hasta)) SECC[s.id] = s;
   });
   C.secciones = C.secciones.filter(function (s) { return SECC[s.id]; });
+  var conPrecio = function (p) { return p.tamanos ? p.tamanos.simple > 0 && p.tamanos.doble > 0 : p.precio > 0; };
   C.productos = C.productos.filter(function (p) {
-    return !p.oculto && (FIJAS.indexOf(p.categoria) > -1 || SECC[p.categoria]);
+    return !p.oculto && conPrecio(p) && (FIJAS.indexOf(p.categoria) > -1 || SECC[p.categoria]);
   });
   /* Las fotos de los flyers viejos (menu.js) pasan a ser la foto del producto. */
   C.productos.forEach(function (p) {

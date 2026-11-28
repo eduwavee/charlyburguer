@@ -61,7 +61,9 @@ test('rechaza datos peligrosos o rotos con un mensaje claro', () => {
     [(c) => { c.productos[0].categoria = 'no-existe'; }, /sección que no existe/],
     [(c) => { c.productos[1].id = c.productos[0].id; }, /mismo identificador/],
     [(c) => { c.secciones.push({ id: 'x', titulo: 'X', desde: '2026-12-10', hasta: '2026-12-01' }); }, /posterior/],
-    [(c) => { c.productos[0].flyer = { titulo: 'X' }; delete c.productos[0].foto; }, /no tiene foto/]
+    [(c) => { c.productos[0].flyer = { titulo: 'X' }; delete c.productos[0].foto; }, /no tiene foto/],
+    [(c) => { c.productos[0].tamanos.doble = 0; }, /no tiene precio/],
+    [(c) => { c.productos.push({ id: 'nuevo-x', categoria: 'papas', nombre: 'Nuevo producto', precio: 0 }); }, /"Nuevo producto" no tiene precio/]
   ];
   for (const [romper, msg] of casos) {
     const c = cartaBase();
@@ -69,6 +71,12 @@ test('rechaza datos peligrosos o rotos con un mensaje claro', () => {
     const r = limpiarCarta(c);
     assert.match(r.error || '', msg);
   }
+});
+
+test('un producto oculto sin precio se puede guardar como borrador', () => {
+  const c = cartaBase();
+  c.productos.push({ id: 'borrador-x', categoria: 'papas', nombre: 'Papas nuevas', precio: 0, oculto: true });
+  assert.equal(limpiarCarta(c).error, undefined);
 });
 
 test('el texto se limpia y los campos desconocidos se descartan', () => {
