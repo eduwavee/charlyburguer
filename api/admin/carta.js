@@ -13,7 +13,7 @@ export async function PUT(request) {
 
   try {
     const anterior = await leerJSON('carta.json');
-    if (anterior) await guardarJSON('historial/carta-' + (anterior.actualizado || new Date().toISOString()).replace(/[:.]/g, '-') + '.json', anterior);
+    if (anterior) await guardarJSON('historial/carta-' + (anterior.actualizado || new Date().toISOString()).replace(/[:.]/g, '-') + '.json', anterior, { versionado: false });
     await guardarJSON('carta.json', carta);
   } catch (e) {
     console.error('No se pudo guardar la carta', e);
