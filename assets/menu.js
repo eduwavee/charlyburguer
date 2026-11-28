@@ -42,7 +42,7 @@ window.CHARLYS = {
     { id: 'mercadopago', nombre: 'Mercado Pago', alias: 'charlyburgerfama', titular: 'Damian Hector Leal', banco: 'Naranja X' }
   ],
 
-  /* Agregados que se suman al armar una burger o un lomo.
+  /* Agregados que se suman al armar una burger.
      capa: qué se dibuja en el armador (una o varias capas). */
   agregados: [
     { id: 'carne', nombre: 'Carne y feta de cheddar', precio: 2500, capa: ['carne', 'cheddar'] },
@@ -116,40 +116,6 @@ window.CHARLYS = {
       capas: ['CARNES', 'panceta', 'panceta', 'huevo'],
       quitar: [{ id: 'huevo', nombre: 'huevo' }, { id: 'panceta', nombre: 'bacon' }],
       extras: ['carne', 'huevo', 'cheddar-papas', 'papas-extra']
-    },
-
-    /* Lomitos */
-    {
-      id: 'lomo', categoria: 'lomitos', nombre: 'Lomo común',
-      descripcion: 'Pan, lomito, lechuga y tomate, mayonesa y mostaza.',
-      precio: 9500, pan: 'lomo',
-      capas: ['mayonesa', 'lechuga', 'tomate', 'lomo', 'mostaza'],
-      quitar: [{ id: 'lechuga', nombre: 'lechuga' }, { id: 'tomate', nombre: 'tomate' }, { id: 'mayonesa', nombre: 'mayonesa' }, { id: 'mostaza', nombre: 'mostaza' }],
-      extras: ['huevo', 'cheddar-papas', 'papas-extra']
-    },
-    {
-      id: 'lomo-especial', categoria: 'lomitos', nombre: 'Lomo especial',
-      descripcion: 'Pan, lomito, huevo, jamón y queso, lechuga y tomate, mayonesa y mostaza.',
-      precio: 10000, pan: 'lomo',
-      capas: ['mayonesa', 'lechuga', 'tomate', 'lomo', 'jamon', 'tybo', 'huevo', 'mostaza'],
-      quitar: [{ id: 'huevo', nombre: 'huevo' }, { id: 'jamon', nombre: 'jamón' }, { id: 'tybo', nombre: 'queso' }, { id: 'lechuga', nombre: 'lechuga' }, { id: 'tomate', nombre: 'tomate' }, { id: 'mayonesa', nombre: 'mayonesa' }, { id: 'mostaza', nombre: 'mostaza' }],
-      extras: ['huevo', 'cheddar-papas', 'papas-extra']
-    },
-    {
-      id: 'lomo-bbq', categoria: 'lomitos', nombre: 'Lomo BBQ',
-      descripcion: 'Pan, lomito, cebolla caramelizada, salsa barbacoa y mucho queso cheddar.',
-      precio: 10500, pan: 'lomo',
-      capas: ['barbacoa', 'lomo', 'cheddar', 'cheddar', 'caramelizada'],
-      quitar: [{ id: 'caramelizada', nombre: 'cebolla caramelizada' }, { id: 'barbacoa', nombre: 'barbacoa' }],
-      extras: ['huevo', 'cheddar-papas', 'papas-extra']
-    },
-    {
-      id: 'lomo-charlys', categoria: 'lomitos', nombre: "Charly's Lomo",
-      descripcion: 'Pan, doble lomito, doble huevo, doble jamón y queso, y salsa especial.',
-      precio: 14000, pan: 'lomo',
-      capas: ['salsa', 'lomo', 'jamon', 'tybo', 'lomo', 'jamon', 'tybo', 'huevo', 'huevo'],
-      quitar: [{ id: 'huevo', nombre: 'huevo' }, { id: 'jamon', nombre: 'jamón' }, { id: 'salsa', nombre: 'salsa especial' }],
-      extras: ['huevo', 'cheddar-papas', 'papas-extra']
     },
 
     /* Porciones de papas */

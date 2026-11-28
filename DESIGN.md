@@ -257,7 +257,7 @@ Three inks from the client's flyers and carta, with cobalt tints standing in for
 
 ## Layout
 
-Mobile-first single column at 390px; content width `max-width: 1200px` with 16px gutters (safe-area aware). Breakpoints: 460px (chat head compaction), 760px (carta rows go two-column, sheets become centered dialogs, chat becomes a 460px right drawer), 900px (topnav, two-column hero, 3-up flyers, horarios grid, checker module 12px), 1100px (carta follows the printed carta: burgers and lomitos left at 1.35fr, agregados and papas right at 1fr, 64px column gap).
+Mobile-first single column at 390px; content width `max-width: 1200px` with 16px gutters (safe-area aware). Breakpoints: 460px (chat head compaction), 760px (carta rows go two-column, sheets become centered dialogs, chat becomes a 460px right drawer), 900px (topnav, two-column hero, 3-up flyers, horarios grid, checker module 12px), 1100px (carta goes two-column: burgers left at 1.35fr spanning both rows, agregados and papas right at 1fr, 64px column gap).
 
 The flyer rail is the one full-bleed layout: on mobile a snap-scrolling rail of 88vw 4:5 panels, on desktop three equal panels, always 3px apart with no outer padding. The carta sheet carries checkerboard columns on both edges (2 checker modules wide) and pads its content inward to clear them. Sticky stack: topbar (64px) then carta tabs. A fixed bottom dock replaces the header CTA below 900px.
 

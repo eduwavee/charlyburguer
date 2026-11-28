@@ -244,12 +244,7 @@
     'pan-arriba': '<svg viewBox="0 0 200 72"><path class="ink f-paper" d="M10 66C8 33 48 6 100 6s92 27 90 60c0 2.5-2 4-4.5 4h-171C12 70 10 68.5 10 66Z"/><path class="ink f-none" d="M48 30c10-9 22-14 36-15"/><path class="ink f-none" d="M38 42c3-3 6-5 9-7"/></svg>',
     'pan-abajo': '<svg viewBox="0 0 200 36"><path class="ink f-paper" d="M10 5h180c3 0 5 3 4 6-5 14-19 20-40 20H46C25 31 11 25 6 11c-1-3 1-6 4-6Z"/></svg>',
     carne: '<svg viewBox="0 0 200 28"><path class="ink f-blue" d="M12 6c18-4 38-1 58-3s40 2 60 0 40-1 58 3c6 2 7 12 1 15-18 5-38 2-58 4s-40-2-60 0-40 1-58-3c-7-2-7-14-1-16Z"/><g class="dots"><circle cx="38" cy="12" r="1.9"/><circle cx="64" cy="17" r="1.7"/><circle cx="92" cy="11" r="1.9"/><circle cx="118" cy="17" r="1.7"/><circle cx="146" cy="12" r="1.9"/><circle cx="170" cy="16" r="1.7"/></g></svg>',
-    'lomo-arriba': '<svg viewBox="0 0 200 46"><path class="ink f-paper" d="M8 40C6 22 40 6 100 6s96 16 92 34c-.5 2.5-2.5 4-5 4H13c-2.5 0-4.5-1.5-5-4Z"/><path class="ink f-none" d="M44 22c10-6 24-9 38-10M122 13c10 1 22 4 30 8"/></svg>',
-    'lomo-abajo': '<svg viewBox="0 0 200 26"><path class="ink f-paper" d="M8 4h184c3 0 5 3 3.5 6-4 9-16 12-34 12H38C20 22 8 19 4.5 10 3 7 5 4 8 4Z"/></svg>',
-    lomo: '<svg viewBox="0 0 200 22"><path class="ink f-blue" d="M10 6c20-3 40 1 60-1s40 2 60 0 40-2 60 1c5 1 5 10 0 11-20 3-40-1-60 1s-40-2-60 0-40 2-60-1c-5-1-5-10 0-11Z"/><g class="dots"><circle cx="34" cy="11" r="1.6"/><circle cx="74" cy="12" r="1.6"/><circle cx="112" cy="10" r="1.6"/><circle cx="150" cy="12" r="1.6"/><circle cx="178" cy="10" r="1.6"/></g></svg>',
-    jamon: '<svg viewBox="0 0 200 16"><path class="ink f-soft" d="M8 6c14-5 26 3 40 0s26-4 40 0 26 3 40 0 26-4 40 0 14 3 24 1v5c-10 3-14-1-24 0s-26 4-40 0-26-3-40 0-26 4-40 0-26-3-40 0Z"/></svg>',
     mayonesa: '<svg viewBox="0 0 200 14"><path class="ink f-paper" d="M10 3h180v4h-38c0 5-6 5-6 0H96c0 6-7 6-7 0H48c0 4-5 4-5 0H10Z"/></svg>',
-    mostaza: '<svg viewBox="0 0 200 14"><path class="ink f-yellow" d="M10 3h180v4h-30c0 5-6 5-6 0H110c0 6-7 6-7 0H60c0 4-5 4-5 0H10Z"/></svg>',
     ketchup: '<svg viewBox="0 0 200 14"><path class="ink f-blue" d="M10 3h180v4h-44c0 5-6 5-6 0H90c0 6-7 6-7 0H40c0 4-5 4-5 0H10Z"/></svg>',
     pepinillos: '<svg viewBox="0 0 200 16"><g class="ink f-soft"><ellipse cx="36" cy="8" rx="20" ry="5.5"/><ellipse cx="82" cy="8" rx="20" ry="5.5"/><ellipse cx="128" cy="8" rx="20" ry="5.5"/><ellipse cx="170" cy="8" rx="18" ry="5.5"/></g><g class="dots-ink"><circle cx="30" cy="8" r="1.4"/><circle cx="42" cy="8" r="1.4"/><circle cx="76" cy="8" r="1.4"/><circle cx="88" cy="8" r="1.4"/><circle cx="122" cy="8" r="1.4"/><circle cx="134" cy="8" r="1.4"/><circle cx="166" cy="8" r="1.4"/><circle cx="176" cy="8" r="1.4"/></g></svg>',
     morada: '<svg viewBox="0 0 200 18"><g class="ink f-none"><ellipse cx="34" cy="9" rx="20" ry="5"/><ellipse cx="34" cy="9" rx="11" ry="2.4"/><ellipse cx="82" cy="9" rx="20" ry="5"/><ellipse cx="82" cy="9" rx="11" ry="2.4"/><ellipse cx="128" cy="9" rx="20" ry="5"/><ellipse cx="128" cy="9" rx="11" ry="2.4"/><ellipse cx="170" cy="9" rx="18" ry="5"/><ellipse cx="170" cy="9" rx="10" ry="2.4"/></g></svg>',
@@ -269,8 +264,8 @@
   function layersFor(it) {
     var p = P[it.id];
     if (!p || !p.capas) return null;
-    var quitar = it.quitar || [], pan = p.pan === 'lomo' ? 'lomo' : 'pan', seen = {};
-    var out = [{ k: pan + '-abajo', t: pan + '-abajo' }];
+    var quitar = it.quitar || [], seen = {};
+    var out = [{ k: 'pan-abajo', t: 'pan-abajo' }];
     var push = function (t) { seen[t] = (seen[t] || 0) + 1; out.push({ k: t + '-' + seen[t], t: t }); };
     p.capas.forEach(function (c) {
       if (c === 'CARNES') {
@@ -283,7 +278,7 @@
       if (!X[x] || !X[x].capa) return;
       [].concat(X[x].capa).forEach(function (c) { out.push({ k: 'x-' + x + '-' + c, t: c }); });
     });
-    out.push({ k: pan + '-arriba', t: pan + '-arriba' });
+    out.push({ k: 'pan-arriba', t: 'pan-arriba' });
     return out;
   }
 
@@ -328,7 +323,7 @@
 
   function stackEl(cls, id) {
     var s = document.createElement('div');
-    s.className = 'stack' + (cls ? ' ' + cls : '') + (id && P[id].pan === 'lomo' ? ' is-lomo' : '');
+    s.className = 'stack' + (cls ? ' ' + cls : '');
     s.setAttribute('role', 'img');
     return s;
   }
@@ -410,7 +405,7 @@
       '</article>';
     }).join('');
 
-    ['burgers', 'lomitos', 'papas'].forEach(function (cat) {
+    ['burgers', 'papas'].forEach(function (cat) {
       $('.board[data-cat="' + cat + '"]').innerHTML = byCat(cat).map(function (p) {
         return '<li class="item" id="item-' + p.id + '">' +
           '<div><h4>' + esc(p.nombre) + '</h4>' +
@@ -465,7 +460,7 @@
     parts.push('<h2 class="sheet-title" id="customTitle">' + esc(p.nombre) + '</h2>');
     parts.push('<p class="sheet-sub">' + esc(p.descripcion) + ' Sale con papas.</p>');
     if (p.capas) {
-      parts.push('<div class="builder-stage"><span class="script" aria-hidden="true">así va quedando</span><span class="price-box is-yellow builder-price" id="builderPrice"></span><div class="stack' + (p.pan === 'lomo' ? ' is-lomo' : '') + '" id="builderStack" role="img"></div></div>');
+      parts.push('<div class="builder-stage"><span class="script" aria-hidden="true">así va quedando</span><span class="price-box is-yellow builder-price" id="builderPrice"></span><div class="stack" id="builderStack" role="img"></div></div>');
     }
     if (p.tamanos) {
       parts.push('<fieldset class="opt-group"><legend class="opt-legend">Tamaño</legend><div class="size-row">' +
@@ -792,7 +787,6 @@
       list.push({ label: 'Repetir mi último pedido', icon: 'repeat', primary: true, onPick: repeatLast });
     }
     list.push({ label: 'Hamburguesas', onPick: function () { showCategory('burgers'); } });
-    list.push({ label: 'Lomitos', onPick: function () { showCategory('lomitos'); } });
     list.push({ label: 'Papas', onPick: function () { showCategory('papas'); } });
     list.push({ label: 'Bebida y potes', onPick: function () { showCategory('sueltos'); } });
     if (cart.length) list.push({ label: 'Terminar pedido', sub: money(totals().sub), primary: true, onPick: checkout });
@@ -803,7 +797,6 @@
     var items = C.productos.filter(function (p) { return p.categoria === cat; });
     var intro = {
       burgers: 'Las hamburguesas. Todas con pan de papa y salen con papas:',
-      lomitos: 'Los lomitos, también con papas:',
       papas: 'Porciones de papas:',
       sueltos: 'Para sumar al pedido:'
     }[cat];
@@ -972,7 +965,6 @@
     ask([
       { label: 'Terminar pedido', sub: money(totals().sub), primary: true, onPick: checkout },
       { label: 'Otra hamburguesa', onPick: function () { showCategory('burgers'); } },
-      { label: 'Lomitos', onPick: function () { showCategory('lomitos'); } },
       { label: 'Papas', onPick: function () { showCategory('papas'); } },
       { label: 'Bebida y potes', onPick: function () { showCategory('sueltos'); } }
     ]);
@@ -1481,9 +1473,7 @@
     if (!qty) Object.keys(words).some(function (w) { if (new RegExp('\\b' + w + '\\b').test(t)) { qty = words[w]; return true; } return false; });
     var tamano = /dobl/.test(t) ? 'doble' : /simpl/.test(t) ? 'simple' : null;
     /* el orden importa: lo más específico primero */
-    var keys = [['charlys lomo', 'lomo-charlys'], ['lomo charly', 'lomo-charlys'], ['lomo especial', 'lomo-especial'], ['lomo bbq', 'lomo-bbq'],
-      ['lomo barbacoa', 'lomo-bbq'], ['lomo', 'lomo'], ['lomito', 'lomo'],
-      ['papas cheddar', 'papas-cheddar'], ['papas con cheddar', 'papas-cheddar'], ['papas picante', 'papas-picantes'], ['picante', 'papas-picantes'],
+    var keys = [['papas cheddar', 'papas-cheddar'], ['papas con cheddar', 'papas-cheddar'], ['papas picante', 'papas-picantes'], ['picante', 'papas-picantes'],
       ['papas', 'papas-simples'], ['porcion', 'papas-simples'],
       ['pote de cheddar', 'pote-cheddar'], ['pote cheddar', 'pote-cheddar'], ['pote de barbacoa', 'pote-barbacoa'], ['pote barbacoa', 'pote-barbacoa'],
       ['pote', 'pote-salsa'], ['pepsi', 'pepsi'], ['gaseosa', 'pepsi'], ['lata', 'pepsi'],
@@ -1525,7 +1515,7 @@
     if (/gracias/.test(t)) { botSay('¡De nada! Acá estoy si necesitás algo más.'); return restoreReplies(); }
     if (/^(hola|buenas|buen dia|buenas noches|hey|que tal)/.test(t)) return mainMenu('¡Hola! ¿Qué te preparamos?');
     if (/menu|carta|que tienen|que hay|opciones/.test(t)) return mainMenu('Esto es lo que tenemos:');
-    botSay('No te entendí bien. Tocá una opción o escribí algo como <em>“2 crunchy dobles”</em>, <em>“lomo especial”</em> o <em>“terminar”</em>.');
+    botSay('No te entendí bien. Tocá una opción o escribí algo como <em>“2 crunchy dobles”</em>, <em>“papas cheddar”</em> o <em>“terminar”</em>.');
     restoreReplies();
   }
 

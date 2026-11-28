@@ -349,7 +349,7 @@
       "kind": "nav",
       "refersTo": "tab",
       "description": "Sticky section tabs of the carta.",
-      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab\" href=\"#\">Hamburguesas</a><a class=\"ds-tab is-on\" href=\"#\">Lomitos</a><a class=\"ds-tab\" href=\"#\">Papas</a></nav>",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-tab\" href=\"#\">Hamburguesas</a><a class=\"ds-tab is-on\" href=\"#\">Papas</a><a class=\"ds-tab\" href=\"#\">Agregados</a></nav>",
       "css": ".ds-tabs{display:flex;gap:8px}.ds-tab{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border-radius:4px;border:2px solid var(--line-strong);color:var(--cobalt);text-decoration:none;font-family:var(--font-carta);font-size:1.05rem;transition:background-color .2s,border-color .2s}.ds-tab:hover{border-color:var(--cobalt)}.ds-tab.is-on{background:var(--cobalt);border-color:var(--cobalt);color:#fff}.ds-tab:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}"
     },
     {

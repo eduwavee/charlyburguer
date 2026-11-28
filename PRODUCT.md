@@ -14,11 +14,11 @@ El otro usuario es el local: recibe el pedido por WhatsApp y necesita que llegue
 
 ## Product Purpose
 
-Sitio móvil de Charly's (hamburguesería y sandwichería) que convierte la visita en un pedido listo para la cocina: la carta del local con sus precios, fotos de los flyers, personalización de cada burger y lomo, carrito, un asistente guiado que toma el pedido paso a paso, y el envío del pedido armado al WhatsApp del local. Éxito = más pedidos completos por WhatsApp y menos idas y vueltas para confirmar detalles.
+Sitio móvil de Charly's (hamburguesería y sandwichería) que convierte la visita en un pedido listo para la cocina: la carta del local con sus precios, fotos de los flyers, personalización de cada burger, carrito, un asistente guiado que toma el pedido paso a paso, y el envío del pedido armado al WhatsApp del local. Éxito = más pedidos completos por WhatsApp y menos idas y vueltas para confirmar detalles.
 
 ## Positioning
 
-Burgers con pan de papa, lomitos y papas, armados al momento en Famaillá. Todo sale con papas. El pedido se arma en la web y llega al WhatsApp del local como una comanda completa.
+Burgers con pan de papa y papas, armadas al momento en Famaillá. Todo sale con papas. El pedido se arma en la web y llega al WhatsApp del local como una comanda completa.
 
 ## Operating Context
 
@@ -31,13 +31,13 @@ Burgers con pan de papa, lomitos y papas, armados al momento en Famaillá. Todo 
 ## Capabilities and Constraints
 
 - Asistente de pedidos guiado (sin IA ni backend): conversación con botones y texto simple que termina abriendo WhatsApp con el pedido redactado.
-- Carrito compartido entre la carta y el asistente; personalización por burger y lomo (tamaño simple o doble en burgers, agregados de la carta, ingredientes a quitar, nota).
+- Carrito compartido entre la carta y el asistente; personalización por burger (tamaño simple o doble, agregados de la carta, ingredientes a quitar, nota).
 - Estado abierto/cerrado en vivo según horario; se puede armar el pedido fuera de horario con aviso.
 - Repetir último pedido: se guarda en el dispositivo del cliente (localStorage), sin cuentas.
 - Porciones de papas, potes de salsa y Pepsi como productos sueltos.
 - Toda la carta, precios, extras, costo de envío, alias y número viven en un único archivo de configuración editable.
 - **Pendiente (segunda etapa):** que el pedido entre automáticamente al chat de WhatsApp del local (API de WhatsApp Business / integración tipo MCP). El envío está aislado en una sola función para poder reemplazarlo.
-- **Precios:** los de la carta impresa de octubre 2026 (burgers, lomitos, papas y agregados). El delivery cuesta $500 (pedido mínimo $7.500). Transferencia y Mercado Pago van al alias charlyburgerfama (Naranja X, a nombre de Damian Hector Leal).
+- **Precios:** los de la carta impresa de octubre 2026 (burgers, papas y agregados). El delivery cuesta $500 (pedido mínimo $7.500). Transferencia y Mercado Pago van al alias charlyburgerfama (Naranja X, a nombre de Damian Hector Leal).
 
 ## Brand Commitments
 

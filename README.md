@@ -1,6 +1,6 @@
 # Charly's · Burgers caseras en Famaillá
 
-Sitio web móvil de **Charly's**, hamburguesería y sandwichería de Famaillá (Tucumán). Muestra la carta, deja armar cada burger o lomo a gusto y toma el pedido con un asistente guiado. Al final, el pedido completo llega al WhatsApp del local.
+Sitio web móvil de **Charly's**, hamburguesería y sandwichería de Famaillá (Tucumán). Muestra la carta, deja armar cada burger a gusto y toma el pedido con un asistente guiado. Al final, el pedido completo llega al WhatsApp del local.
 
 El diseño es la identidad nueva de [@charlyburgerfama](https://www.instagram.com/charlyburgerfama/) (octubre 2026): el logo con la burger, el gato mascota, los flyers cobalto con el nombre en amarillo y la carta blanca con cuadrillé y precios en cajas azules.
 
@@ -25,10 +25,10 @@ El diseño es la identidad nueva de [@charlyburgerfama](https://www.instagram.co
 |---|---|
 | **Burger 3D y mascota** | En el inicio, el gato de Charly's presenta un modelo 3D que gira solo y se puede girar con el dedo. Mientras carga se ve una foto fija. Si el teléfono tiene ahorro de datos, se queda con la foto. |
 | **Flyers** | Queso, BBQ y Crunchy como en Instagram, con sus fotos y los precios simple y doble listos para tocar. Tocar la foto abre el armador en simple. |
-| **Carta** | La carta del local con sus precios: hamburguesas (simple o doble), lomitos, porciones de papas y agregados. Cada caja de precio es un botón: abre el armador con ese tamaño elegido. |
-| **Armador** | Un dibujo de la burger o del lomo que suma o quita capas a medida que sumás agregados (carne y cheddar, huevo, cheddar en las papas, papas extra) o sacás ingredientes. |
+| **Carta** | La carta del local con sus precios: hamburguesas (simple o doble), porciones de papas y agregados. Cada caja de precio es un botón: abre el armador con ese tamaño elegido. |
+| **Armador** | Un dibujo de la burger que suma o quita capas a medida que sumás agregados (carne y cheddar, huevo, cheddar en las papas, papas extra) o sacás ingredientes. |
 | **Carrito** | Tiene forma de comanda de cocina. Se guarda en el teléfono aunque cierres la página. |
-| **Asistente de pedidos** | Te guía con botones o entiende texto simple (*"2 crunchy dobles"*, *"lomo especial"*, *"papas cheddar"*, *"terminar"*). Pregunta delivery o take away, dirección, nombre y forma de pago, y si pagás en efectivo calcula el vuelto. |
+| **Asistente de pedidos** | Te guía con botones o entiende texto simple (*"2 crunchy dobles"*, *"papas cheddar"*, *"terminar"*). Pregunta delivery o take away, dirección, nombre y forma de pago, y si pagás en efectivo calcula el vuelto. |
 | **Envío por WhatsApp** | Abre WhatsApp con el pedido ya escrito: productos, cambios, total, entrega y pago. Cada pedido lleva un código corto (por ejemplo, #4YVH). |
 | **Foto de la comanda** | Después de mandar el texto, el asistente arma una imagen de la comanda con el mismo código. En el celular se manda con el menú "Compartir" (se elige WhatsApp y el chat de Charly's); en la compu se copia para pegarla en WhatsApp Web o se descarga. WhatsApp no deja adjuntar imágenes desde un link, por eso va en un segundo paso. |
 | **Horario en vivo** | Muestra "Abierto ahora" o "Cerrado · abrimos…" según la hora de Tucumán y el turno de cada día (martes a jueves hasta la 01:00, viernes a domingo hasta la 01:30). Si está cerrado, avisa, pero igual deja armar el pedido. |
