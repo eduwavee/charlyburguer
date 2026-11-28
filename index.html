@@ -114,6 +114,9 @@
   <div class="checker checker-band" aria-hidden="true"></div>
 </section>
 
+<!-- Promos y especiales: las carga el cliente desde /admin y se muestran solo en sus fechas -->
+<section class="especiales" id="especiales" aria-label="Promos y especiales" hidden></section>
+
 <section class="flyers" id="flyers" aria-labelledby="flyersTitle">
   <div class="wrap">
     <h2 class="visually-hidden" id="flyersTitle">Las de los flyers</h2>
@@ -275,6 +278,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/menu.js"></script>
+<!-- La carta que guardó el panel de admin (si no hay o falla, queda la de menu.js) -->
+<script src="/api/carta"></script>
 <script src="assets/app.js"></script>
 <script>
   /* Visor 3D (model-viewer): app.js lo carga después de la primera pintura.

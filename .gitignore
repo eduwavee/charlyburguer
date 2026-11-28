@@ -14,3 +14,9 @@ _*.html
 .DS_Store
 Thumbs.db
 node_modules/
+
+# Panel de admin: datos de prueba locales y variables de entorno
+.local-blob/
+.env.local
+.env*.local
+.vercel/

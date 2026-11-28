@@ -33,14 +33,22 @@ El diseño es la identidad nueva de [@charlyburgerfama](https://www.instagram.co
 | **Foto de la comanda** | Después de mandar el texto, el asistente arma una imagen de la comanda con el mismo código. En el celular se manda con el menú "Compartir" (se elige WhatsApp y el chat de Charly's); en la compu se copia para pegarla en WhatsApp Web o se descarga. WhatsApp no deja adjuntar imágenes desde un link, por eso va en un segundo paso. |
 | **Horario en vivo** | Muestra "Abierto ahora" o "Cerrado · abrimos…" según la hora de Tucumán y el turno de cada día (martes a jueves hasta la 01:00, viernes a domingo hasta la 01:30). Si está cerrado, avisa, pero igual deja armar el pedido. |
 | **¿Lo de siempre?** | Repite el último pedido con un toque (se guarda en el teléfono del cliente). |
+| **Promos y especiales** | Secciones que carga el local desde el panel (una "PROMO", las burgers de Halloween…) con fechas desde/hasta. Aparecen arriba de la carta, en el menú y en el asistente, se pueden pedir, y se esconden solas cuando vencen. |
+| **Panel de la carta** | En `/admin`, con contraseña: el local cambia productos, precios, fotos, agregados, envío y promos desde el celular, sin tocar código. |
 
 ## Estructura
 
 ```
 index.html              página
+admin.html              panel de la carta (/admin)
 assets/
-  menu.js               ⭐ carta, precios, agregados, envío, pagos, horarios por día y WhatsApp (lo único que hay que editar)
-  app.js                carrito, armador, asistente, horario y envío del pedido
+  menu.js               carta de respaldo, pagos, horarios por día y WhatsApp
+  app.js                carrito, armador, asistente, horario, promos y envío del pedido
+  admin.js, admin.css   panel de la carta
+api/                    funciones de Vercel: /api/carta (pública) y /api/admin/* (con sesión)
+lib/                    sesión del panel, validación de la carta y almacenamiento (Vercel Blob)
+scripts/dev.mjs         servidor local que también corre /api (npm run dev)
+test/                   npm test
   styles.css            estilos (colores de marca en :root)
   fonts/                tipografías alojadas en el sitio (Archivo, Lilita One, Pacifico)
   3d/burger.glb         modelo 3D optimizado (1,7 MB)
@@ -52,32 +60,52 @@ docs/                   capturas para este README
 PRODUCT.md, DESIGN.md   producto y sistema de diseño
 ```
 
-No usa frameworks ni hace falta compilar nada: es HTML, CSS y JavaScript. Lo único externo es el visor 3D ([`<model-viewer>`](https://modelviewer.dev/) de Google), que se carga desde jsDelivr después de que la página ya se mostró.
+No usa frameworks ni hace falta compilar nada: es HTML, CSS y JavaScript, más unas funciones chicas en `api/` para el panel. Lo único externo es el visor 3D ([`<model-viewer>`](https://modelviewer.dev/) de Google), que se carga desde jsDelivr después de que la página ya se mostró.
 
 ## Verlo en tu compu
 
-El 3D necesita que la página se sirva desde un servidor. Si abrís `index.html` con doble clic funciona todo, pero en lugar del 3D se ve la foto fija.
-
 ```bash
-# con Python
-python -m http.server 8000
-# o con Node
-npx serve .
+npm install
+cp .env.example .env.local   # y poné una contraseña en ADMIN_PASSWORD
+npm run dev
 ```
 
-Después abrí <http://localhost:8000>.
+Abrí <http://localhost:3000> (la web) y <http://localhost:3000/admin> (el panel). En la compu, lo que guardes en el panel va a la carpeta `.local-blob/` y no toca la web publicada.
+
+Para ver solo la web alcanza con `python -m http.server 8000`: sin `/api` usa la carta de `menu.js`. Si abrís `index.html` con doble clic funciona todo, pero en lugar del 3D se ve la foto fija.
+
+`npm test` prueba la validación de la carta, la sesión del panel y las funciones de `/api`.
+
+## Panel de la carta (/admin)
+
+El local entra a `https://<la-web>/admin` con una contraseña y cambia:
+
+- **Carta:** nombre, descripción, precios (simple y doble), foto, si se muestra o no, si sale como flyer grande, ingredientes (con eso se dibuja la burger del armador) y qué agregados se le pueden sumar. También agregar, ordenar y eliminar productos.
+- **Promos y especiales:** título, texto, imagen (el flyer de Instagram), fechas desde/hasta y sus productos, que se pueden pedir. Fuera de fecha se esconden solas y quedan guardadas para repetirlas (botón *Duplicar*). El día cuenta hasta el cierre: una promo "hasta el viernes" sigue el viernes a la 01:30.
+- **Agregados y envío:** precios de los agregados, costo del delivery y pedido mínimo.
+
+Horarios, pagos y WhatsApp siguen en `menu.js`.
+
+Cómo funciona: al guardar, el panel manda la carta a `/api/admin/carta`, que la valida y la guarda en Vercel Blob (`carta.json`, con una copia de la anterior en `historial/`). La web la carga desde `/api/carta` antes de `app.js`; si no hay carta guardada o falla, usa la de `menu.js`. Los cambios se ven en menos de un minuto. Las fotos se achican en el celular antes de subirse (máx. 1400 px).
+
+### Configurarlo en Vercel (una sola vez)
+
+1. **Storage → Create → Blob** y conectarlo a este proyecto. Vercel agrega solo `BLOB_READ_WRITE_TOKEN`.
+2. **Settings → Environment Variables:** `ADMIN_PASSWORD` con la contraseña del panel (mínimo 8 caracteres), para *Production*. Cambiarla cierra todas las sesiones abiertas.
+3. Volver a publicar (*Deployments → Redeploy*) para que tome las variables.
+
+Sin esos dos pasos la web sigue funcionando igual, con la carta de `menu.js`. Lo que no anda es el panel.
 
 ## Antes de publicar ✅
 
+0. **Panel:** configurar Blob y `ADMIN_PASSWORD` en Vercel (ver arriba).
 1. **Pagos:** transferencia y Mercado Pago van al alias `charlyburgerfama` (Naranja X, a nombre de Damian Hector Leal). Si cambia, se edita en `menu.js` (`pagos`).
-2. **Precios, envío y horarios:** están cargados según la carta y la historia de horarios de octubre 2026. El delivery cuesta $500, con un pedido mínimo de $7.500 sin contar el envío. Si cambian, se editan en `menu.js` (`productos`, `agregados`, `entrega.delivery.costo`, `entrega.delivery.minimo` y `horario`).
+2. **Precios, envío y horarios:** precios, agregados y envío se cambian desde el panel. Los horarios se editan en `menu.js` (`horario`).
 3. **WhatsApp:** si cambia el número, editá `local.whatsapp` en `menu.js` y los links de `index.html` (buscá `5493813690561`).
 
 ## Publicar
 
-Es un sitio estático: sirve cualquier hosting (GitHub Pages, Netlify, Vercel, Hostinger).
-
-**GitHub Pages:** en el repo, andá a *Settings → Pages → Build and deployment*, elegí *Deploy from a branch* con la rama `main` y la carpeta `/ (root)`. En uno o dos minutos queda online en `https://eduwavee.github.io/charlyburguer/`.
+Está en **Vercel**, conectado al repo: cada push a `main` se publica solo. El panel necesita Vercel (por las funciones de `api/` y Blob). La web sola, sin panel, sirve en cualquier hosting estático.
 
 ## El modelo 3D
 

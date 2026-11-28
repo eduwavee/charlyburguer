@@ -8,6 +8,40 @@
   var C = window.CHARLYS;
   if (!C) return;
 
+  /* ------------------------------------------------------------ carta del panel */
+  /* Si el panel de admin guardó una carta, /api/carta la deja en window.CHARLYS_REMOTO
+     y reemplaza a la de assets/menu.js (que queda como respaldo). */
+  var R = window.CHARLYS_REMOTO;
+  if (R && R.version === 1 && Array.isArray(R.productos)) {
+    C.productos = R.productos;
+    if (Array.isArray(R.agregados)) C.agregados = R.agregados;
+    C.secciones = Array.isArray(R.secciones) ? R.secciones : [];
+    var rd = R.entrega && R.entrega.delivery;
+    if (rd) ['activo', 'costo', 'minimo'].forEach(function (k) { if (rd[k] != null) C.entrega.delivery[k] = rd[k]; });
+  }
+  C.secciones = C.secciones || [];
+
+  /* El día comercial arranca a las 6: un turno que cierra a la 01:30 sigue siendo "el viernes". */
+  function diaComercial() {
+    var d = new Date(Date.now() - 6 * 3600 * 1000);
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: C.local.zonaHoraria, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
+    catch (e) { return d.toISOString().slice(0, 10); }
+  }
+  var HOY = diaComercial();
+  var FIJAS = ['burgers', 'papas', 'sueltos'];
+  var SECC = {};
+  C.secciones.forEach(function (s) {
+    if (s.activo !== false && (!s.desde || s.desde <= HOY) && (!s.hasta || HOY <= s.hasta)) SECC[s.id] = s;
+  });
+  C.secciones = C.secciones.filter(function (s) { return SECC[s.id]; });
+  C.productos = C.productos.filter(function (p) {
+    return !p.oculto && (FIJAS.indexOf(p.categoria) > -1 || SECC[p.categoria]);
+  });
+  /* Las fotos de los flyers viejos (menu.js) pasan a ser la foto del producto. */
+  C.productos.forEach(function (p) {
+    if (p.flyer && p.flyer.foto && !p.foto) { p.foto = p.flyer.foto; p.fotoAlto = p.flyer.alto; }
+  });
+
   /* ------------------------------------------------------------ utilidades */
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -392,18 +426,76 @@
       ' aria-label="' + (custom ? 'Armar ' : 'Agregar ') + esc(p.nombre) + ', ' + money(p.precio) + '">' + (custom ? '' : icon('plus')) + money(p.precio) + '</button>';
   }
 
+  var esArmable = function (p) { return !!(p.capas || p.tamanos || (p.extras && p.extras.length)); };
+
+  /* Un flyer cobalto: nombre gigante en amarillo, la foto recortada y los precios al pie.
+     Sin foto, la descripción ocupa el lugar de la foto. */
+  function flyerHTML(p, titulo, idPrefix) {
+    var accion = esArmable(p) ? 'data-customize="' + p.id + '"' + (p.tamanos ? ' data-size="simple"' : '') : 'data-add="' + p.id + '"';
+    return '<article class="flyer" id="' + idPrefix + p.id + '">' +
+      '<img class="flyer-brand" src="img/brand/wordmark-yellow.svg" alt="" width="950" height="425">' +
+      '<h3><span class="visually-hidden">' + esc(p.nombre + ': ') + '</span><span class="fit" aria-hidden="true">' + esc(titulo) + '</span></h3>' +
+      (p.foto
+        ? '<button class="flyer-photo" type="button" ' + accion + '>' +
+            '<img class="flyer-img" src="' + esc(p.foto) + '" alt="' + esc(p.nombre + (p.descripcion ? ': ' + p.descripcion : '')) + '" width="1100" height="' + (p.fotoAlto || 1100) + '" loading="lazy" decoding="async"></button>'
+        : '<p class="flyer-desc">' + esc(p.descripcion || '') + '</p>') +
+      '<div class="flyer-prices">' + sizeButtons(p, 'is-yellow') + '</div>' +
+    '</article>';
+  }
+
+  var fechaCorta = function (iso) { var a = iso.split('-'); return +a[2] + '/' + +a[1]; };
+  function vigenciaLabel(s) {
+    if (!s.hasta) return '';
+    if (s.hasta === HOY) return 'Solo por hoy';
+    var a = s.hasta.split('-');
+    return 'Hasta el ' + DIAS[new Date(+a[0], +a[1] - 1, +a[2]).getDay()] + ' ' + fechaCorta(s.hasta);
+  }
+
+  /* Promos y especiales que cargó el cliente desde el panel, solo las que están en fecha. */
+  function renderEspeciales() {
+    var box = $('#especiales');
+    if (!box) return;
+    var secs = C.secciones.map(function (s) {
+      return { s: s, items: C.productos.filter(function (p) { return p.categoria === s.id; }) };
+    }).filter(function (x) { return x.items.length || x.s.imagen; });
+    box.hidden = !secs.length;
+    box.innerHTML = secs.map(function (x) {
+      var s = x.s, cuando = vigenciaLabel(s), unico = x.items.length === 1 ? x.items[0] : null;
+      var poster = '';
+      if (s.imagen) {
+        var img = '<img src="' + esc(s.imagen) + '" alt="' + esc(s.titulo + (s.texto ? ': ' + s.texto : '')) + '" width="1080" height="' + (s.imagenAlto || 1350) + '" loading="lazy" decoding="async">';
+        poster = '<div class="flyer is-poster">' + (unico
+          ? '<button class="poster-btn" type="button" ' + (esArmable(unico) ? 'data-customize="' + unico.id + '"' + (unico.tamanos ? ' data-size="simple"' : '') : 'data-add="' + unico.id + '"') + '>' + img + '</button>'
+          : img) + '</div>';
+      }
+      return '<div class="esp" id="esp-' + s.id + '" aria-labelledby="espTitle-' + s.id + '">' +
+        '<header class="wrap esp-head">' +
+          '<h2 class="esp-title" id="espTitle-' + s.id + '">' + esc(s.titulo) + '</h2>' +
+          (cuando ? '<p class="esp-when">' + esc(cuando) + '</p>' : '') +
+          (s.texto ? '<p class="esp-text">' + esc(s.texto) + '</p>' : '') +
+        '</header>' +
+        '<div class="flyer-rail esp-rail' + ((s.imagen ? 1 : 0) + x.items.length < 3 ? ' is-few' : '') + '">' + poster +
+          x.items.map(function (p) { return flyerHTML(p, p.flyer ? p.flyer.titulo : (p.corto || p.nombre), 'esp-item-'); }).join('') +
+        '</div>' +
+      '</div>';
+    }).join('');
+    var nav = $('.topnav'), link = $('#navEspeciales');
+    if (secs.length && nav && !link) {
+      link = document.createElement('a');
+      link.id = 'navEspeciales';
+      link.href = '#especiales';
+      nav.insertBefore(link, nav.firstChild);
+    }
+    if (link) { link.hidden = !secs.length; link.textContent = secs.length === 1 ? secs[0].s.titulo : 'Promos'; }
+  }
+
   function renderMenu() {
     var byCat = function (c) { return C.productos.filter(function (p) { return p.categoria === c; }); };
 
-    $('#flyerRail').innerHTML = C.productos.filter(function (p) { return p.flyer; }).map(function (p) {
-      return '<article class="flyer" id="flyer-' + p.id + '">' +
-        '<img class="flyer-brand" src="img/brand/wordmark-yellow.svg" alt="" width="950" height="425">' +
-        '<h3><span class="visually-hidden">' + esc("Charly's ") + '</span><span class="fit">' + esc(p.flyer.titulo) + '</span></h3>' +
-        '<button class="flyer-photo" type="button" data-customize="' + p.id + '" data-size="simple">' +
-          '<img class="flyer-img" src="' + p.flyer.foto + '" alt="' + esc(p.nombre + ': ' + p.descripcion) + '" width="1100" height="' + p.flyer.alto + '" loading="lazy" decoding="async"></button>' +
-        '<div class="flyer-prices">' + sizeButtons(p, 'is-yellow') + '</div>' +
-      '</article>';
-    }).join('');
+    renderEspeciales();
+    var flyers = C.productos.filter(function (p) { return p.flyer && p.foto && FIJAS.indexOf(p.categoria) > -1; });
+    $('#flyers').hidden = !flyers.length;
+    $('#flyerRail').innerHTML = flyers.map(function (p) { return flyerHTML(p, p.flyer.titulo, 'flyer-'); }).join('');
 
     ['burgers', 'papas'].forEach(function (cat) {
       $('.board[data-cat="' + cat + '"]').innerHTML = byCat(cat).map(function (p) {
@@ -458,9 +550,11 @@
     var body = $('#customBody');
     var parts = [];
     parts.push('<h2 class="sheet-title" id="customTitle">' + esc(p.nombre) + '</h2>');
-    parts.push('<p class="sheet-sub">' + esc(p.descripcion) + ' Sale con papas.</p>');
+    parts.push('<p class="sheet-sub">' + esc(p.descripcion) + (p.conPapas === false ? '' : ' Sale con papas.') + '</p>');
     if (p.capas) {
       parts.push('<div class="builder-stage"><span class="script" aria-hidden="true">así va quedando</span><span class="price-box is-yellow builder-price" id="builderPrice"></span><div class="stack" id="builderStack" role="img"></div></div>');
+    } else if (p.foto) {
+      parts.push('<div class="builder-stage is-photo"><span class="price-box is-yellow builder-price" id="builderPrice"></span><img class="builder-photo" src="' + esc(p.foto) + '" alt=""></div>');
     }
     if (p.tamanos) {
       parts.push('<fieldset class="opt-group"><legend class="opt-legend">Tamaño</legend><div class="size-row">' +
@@ -550,7 +644,7 @@
 
   function quickAdd(id) {
     var p = P[id];
-    if (p.capas || p.tamanos || (p.extras && p.extras.length)) return openCustomizer(id);
+    if (esArmable(p)) return openCustomizer(id);
     var it = newDraft(id);
     addItem(it);
     toast('Sumaste 1× ' + p.nombre, 'Ver pedido', openCart);
@@ -586,7 +680,7 @@
               '<button type="button" data-step="1" aria-label="Una más">' + icon('plus') + '</button>' +
             '</div>' +
             '<span class="spacer"></span>' +
-            (P[it.id].capas || P[it.id].tamanos || (P[it.id].extras || []).length ? '<button class="link-btn" type="button" data-edit>' + icon('edit') + 'Cambiar</button>' : '') +
+            (esArmable(P[it.id]) ? '<button class="link-btn" type="button" data-edit>' + icon('edit') + 'Cambiar</button>' : '') +
             '<button class="link-btn" type="button" data-remove>' + icon('trash') + 'Quitar</button>' +
           '</div>' : '') +
       '</li>';
@@ -786,6 +880,7 @@
     if (last && last.items && last.items.length && !cart.length) {
       list.push({ label: 'Repetir mi último pedido', icon: 'repeat', primary: true, onPick: repeatLast });
     }
+    seccionesReplies().forEach(function (r) { list.push(r); });
     list.push({ label: 'Hamburguesas', onPick: function () { showCategory('burgers'); } });
     list.push({ label: 'Papas', onPick: function () { showCategory('papas'); } });
     list.push({ label: 'Bebida y potes', onPick: function () { showCategory('sueltos'); } });
@@ -793,9 +888,19 @@
     ask(list);
   }
 
+  /* Una respuesta rápida por cada promo o especial en fecha que tenga algo para pedir. */
+  function seccionesReplies() {
+    return C.secciones.filter(function (s) {
+      return C.productos.some(function (p) { return p.categoria === s.id; });
+    }).map(function (s) {
+      return { label: s.titulo, sub: vigenciaLabel(s).toLowerCase(), onPick: function () { showCategory(s.id); } };
+    });
+  }
+
   function showCategory(cat) {
     var items = C.productos.filter(function (p) { return p.categoria === cat; });
-    var intro = {
+    var sec = SECC[cat];
+    var intro = sec ? esc(sec.titulo) + (sec.texto ? '. ' + esc(sec.texto) : '') + (sec.hasta ? ' <strong>' + esc(vigenciaLabel(sec)) + '</strong>' : '') + ':' : {
       burgers: 'Las hamburguesas. Todas con pan de papa y salen con papas:',
       papas: 'Porciones de papas:',
       sueltos: 'Para sumar al pedido:'
@@ -803,7 +908,7 @@
     botSay(function (m) {
       m.classList.add('wide');
       m.innerHTML = '<p>' + intro + '</p><div class="pick-row">' + items.map(function (p) {
-        var img = p.flyer ? '<span class="pick-img"><img src="' + p.flyer.foto + '" alt="" loading="lazy"></span>'
+        var img = p.foto ? '<span class="pick-img"><img src="' + esc(p.foto) + '" alt="" loading="lazy"></span>'
           : p.capas ? '<span class="pick-img is-drawn" data-drawn="' + p.id + '"></span>' : '';
         return '<button class="pick" type="button" data-pick="' + p.id + '">' + img + '<b>' + esc(p.nombre) + '</b><span>' +
           (p.tamanos ? 'desde ' + money(p.tamanos.simple) : money(p.precio)) + '</span></button>';
@@ -964,10 +1069,11 @@
     botSay('¿Algo más?');
     ask([
       { label: 'Terminar pedido', sub: money(totals().sub), primary: true, onPick: checkout },
-      { label: 'Otra hamburguesa', onPick: function () { showCategory('burgers'); } },
+      { label: 'Otra hamburguesa', onPick: function () { showCategory('burgers'); } }
+    ].concat(seccionesReplies(), [
       { label: 'Papas', onPick: function () { showCategory('papas'); } },
       { label: 'Bebida y potes', onPick: function () { showCategory('sueltos'); } }
-    ]);
+    ]));
   }
 
   /* --------- checkout */
@@ -1472,6 +1578,24 @@
     var m = t.match(/\b(\d{1,2})\b/), qty = m ? +m[1] : null;
     if (!qty) Object.keys(words).some(function (w) { if (new RegExp('\\b' + w + '\\b').test(t)) { qty = words[w]; return true; } return false; });
     var tamano = /dobl/.test(t) ? 'doble' : /simpl/.test(t) ? 'simple' : null;
+    /* Primero, el nombre de cualquier producto de la carta (también los que cargó el panel). */
+    var limpio = function (s) { return norm(s).replace(/charly'?s/g, ' ').replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim(); };
+    var tl = ' ' + limpio(text) + ' ';
+    var porNombre = C.productos.map(function (p) { return { id: p.id, k: limpio(p.nombre) }; })
+      .filter(function (x) { return x.k.length >= 3; })
+      .sort(function (a, b) { return b.k.length - a.k.length; });
+    for (var j = 0; j < porNombre.length; j++) {
+      if (tl.indexOf(' ' + porNombre[j].k + ' ') > -1) {
+        var pid = porNombre[j].id;
+        return startProduct(pid, { qty: qty && qty <= 20 ? qty : null, tamano: P[pid].tamanos ? tamano : null });
+      }
+    }
+    var sec = C.secciones.filter(function (s) { var k = limpio(s.titulo); return k.length >= 3 && tl.indexOf(' ' + k + ' ') > -1; })[0];
+    if (sec && C.productos.some(function (p) { return p.categoria === sec.id; })) return showCategory(sec.id);
+    if (/\bpromo/.test(tl) && seccionesReplies().length) {
+      botSay('Esto tenemos ahora:');
+      return ask(seccionesReplies().concat([{ label: 'Volver', onPick: function () { mainMenu(); } }]));
+    }
     /* el orden importa: lo más específico primero */
     var keys = [['papas cheddar', 'papas-cheddar'], ['papas con cheddar', 'papas-cheddar'], ['papas picante', 'papas-picantes'], ['picante', 'papas-picantes'],
       ['papas', 'papas-simples'], ['porcion', 'papas-simples'],
@@ -1627,7 +1751,11 @@
   renderMenu();
   fitFlyerNames();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFlyerNames);
-  if ('ResizeObserver' in window) new ResizeObserver(fitFlyerNames).observe($('#flyerRail'));
+  if ('ResizeObserver' in window) {
+    var ro = new ResizeObserver(fitFlyerNames);
+    ro.observe($('#flyerRail'));
+    if ($('#especiales')) ro.observe($('#especiales'));
+  }
   renderStatus();
   renderCartUI(false);
   renderRepeat();

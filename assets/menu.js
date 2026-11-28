@@ -1,8 +1,10 @@
 /* =====================================================================
    CHARLY'S — CARTA, PRECIOS Y DATOS DEL LOCAL
    ---------------------------------------------------------------------
-   Este es el único archivo que hace falta tocar para cambiar precios,
-   productos, agregados, costo de envío, alias de pago u horario.
+   Productos, precios, agregados, envío y promos se cambian desde el panel
+   (/admin). Lo que se guarda ahí reemplaza a esta carta, que queda como
+   respaldo y como punto de partida la primera vez que se abre el panel.
+   Horario, pagos y datos del local se cambian solo acá.
 
    Precios tomados de la carta de Charly's (octubre 2026).
    ===================================================================== */
@@ -57,6 +59,10 @@ window.CHARLYS = {
      "CARNES" se reemplaza por las carnes del tamaño elegido (cada una con su queso).
      quitar: ingredientes que el cliente puede sacar (id de capa + nombre).
      flyer: se muestra como flyer, con la foto recortada. */
+  /* Promos y especiales (se cargan desde el panel): id, titulo, texto, imagen, desde, hasta, activo.
+     Sus productos llevan categoria = id de la sección. */
+  secciones: [],
+
   productos: [
     {
       id: 'queso', categoria: 'burgers', nombre: "Charly's con Queso", corto: 'Con Queso',

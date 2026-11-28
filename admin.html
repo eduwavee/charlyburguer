@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Charly's</title>
+<meta name="theme-color" content="#0C2F7A">
+<link rel="icon" href="img/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body class="adm">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+<!-- Entrada -->
+<main class="adm-login" id="login" hidden>
+  <form class="login-card" id="loginForm">
+    <img class="login-gato" src="img/brand/gato-cara.svg" alt="" width="350" height="335">
+    <img class="login-logo" src="img/brand/wordmark-blue.svg" alt="Charly's" width="950" height="425">
+    <h1 class="login-title">Panel de la carta</h1>
+    <p class="login-error" id="loginError" role="alert" hidden></p>
+    <label class="fld">
+      <span class="fld-label">Contraseña</span>
+      <input class="inp" id="loginPass" name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn btn-blue btn-block" type="submit" id="loginBtn">Entrar</button>
+  </form>
+</main>
+
+<!-- Panel -->
+<div id="app" hidden>
+  <header class="adm-top">
+    <div class="adm-top-in">
+      <img class="adm-logo" src="img/brand/logo-white.svg" alt="Charly's" width="120" height="60">
+      <span class="adm-top-title">Panel</span>
+      <a class="btn btn-ghost-light btn-sm" href="/" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg><span class="hide-sm">Ver la web</span></a>
+      <button class="btn btn-ghost-light btn-sm" type="button" id="logoutBtn"><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg><span class="hide-sm">Salir</span></button>
+    </div>
+    <nav class="adm-tabs" aria-label="Secciones del panel">
+      <button class="adm-tab" type="button" data-tab="carta">Carta</button>
+      <button class="adm-tab" type="button" data-tab="especiales">Promos y especiales</button>
+      <button class="adm-tab" type="button" data-tab="extras">Agregados y envío</button>
+    </nav>
+  </header>
+
+  <main class="adm-main" id="panel" aria-live="polite"></main>
+
+  <div class="savebar" id="savebar" role="region" aria-label="Guardar cambios">
+    <p class="savebar-text" id="saveText">Sin cambios</p>
+    <button class="btn btn-ghost-light btn-sm" type="button" id="discardBtn" hidden>Descartar</button>
+    <button class="btn btn-yellow btn-sm" type="button" id="saveBtn" disabled>Guardar cambios</button>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept="image/*" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>
